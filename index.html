@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linus World Map</title>
+<meta name="claude:search" content="A private travel map website with an animated split-flap departure-board title, a rotating dotted globe with red pins and flight arcs, and trip pages with a dark map, a drawn route and swipeable stop cards that open photo stories. Its content unlocks with a key read from NFC pins on a wall map. Similar to a travel journal, memory map or trip scrapbook app.">
+<meta name="description" content="Linus World Map">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a1416">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="World Map">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1416'/%3E%3Cpath d='M32 10c-9 0-16 7-16 15.8 0 11.5 13.6 24.4 15 25.7a1.4 1.4 0 0 0 2 0c1.4-1.3 15-14.2 15-25.7C48 17 41 10 32 10z' fill='%23ff4b37'/%3E%3Ccircle cx='32' cy='26' r='6' fill='%230a1416'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div id="app" class="is-booting">
+
+  <main id="home" class="home">
+    <header class="hero">
+      <h1 class="board" id="board" aria-label="Linus World Map"></h1>
+      <p class="tagline" id="tagline">Orte, an denen ich war.</p>
+      <ul class="stats" id="stats" hidden></ul>
+    </header>
+
+    <section class="globe-stage" id="globe-stage" aria-label="Globus mit allen Reisen">
+      <canvas id="globe" aria-hidden="true"></canvas>
+      <div class="globe-tip" id="globe-tip" hidden></div>
+      <p class="globe-hint" id="globe-hint">Ziehen zum Drehen</p>
+    </section>
+
+    <section class="lock" id="lock" hidden aria-labelledby="lock-title">
+      <div class="lock-icon" id="lock-icon"></div>
+      <h2 id="lock-title">Diese Karte ist privat.</h2>
+      <p id="lock-text">Halte dein Handy an einen der Pins an Linus’ Weltkarte. Dann öffnen sich hier alle Reisen mit Fotos.</p>
+      <details class="how">
+        <summary>So funktioniert das Scannen</summary>
+        <div class="how-grid">
+          <div><b>iPhone</b><p>Bildschirm entsperren, die Oberkante des Handys an den Pin halten und die Mitteilung antippen.</p></div>
+          <div><b>Android</b><p>NFC in den Einstellungen einschalten, die Rückseite in der Mitte an den Pin halten.</p></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="trips" id="trips" hidden aria-labelledby="trips-title">
+      <div class="trips-head">
+        <h2 id="trips-title">Reisen</h2>
+        <span class="trips-count" id="trips-count"></span>
+      </div>
+      <ol class="trip-list" id="trip-list"></ol>
+    </section>
+
+    <footer class="foot" id="foot" hidden>
+      <div class="foot-actions">
+        <a class="btn" href="#pins" id="open-pins"></a>
+        <button class="btn ghost" type="button" id="lock-now"></button>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="remember">
+        <span class="switch-ui" aria-hidden="true"></span>
+        <span>Auf diesem Gerät entsperrt bleiben</span>
+      </label>
+      <p class="fine"><span id="updated"></span> Alle Fotos und Texte sind verschlüsselt und öffnen sich nur mit dem Schlüssel aus einem Pin. Karten: © OpenStreetMap-Mitwirkende, OpenMapTiles, OpenFreeMap, Natural Earth.</p>
+    </footer>
+  </main>
+
+  <section id="trip" class="trip" hidden aria-label="Reise">
+    <div id="map" class="map"></div>
+    <div class="map-shade" aria-hidden="true"></div>
+    <header class="trip-bar">
+      <button class="round" type="button" id="trip-back" aria-label="Zurück zur Übersicht"></button>
+      <div class="trip-chip" id="trip-chip"></div>
+      <button class="round" type="button" id="trip-fit" aria-label="Ganze Route zeigen"></button>
+    </header>
+    <div class="trip-info" id="trip-info">
+      <p class="trip-kicker" id="trip-kicker"></p>
+      <h2 class="trip-title" id="trip-title"></h2>
+      <p class="trip-dates" id="trip-dates"></p>
+    </div>
+    <div class="rail" id="rail" role="listbox" aria-label="Stationen der Reise" tabindex="0"></div>
+  </section>
+
+  <section id="story" class="story" role="dialog" aria-modal="true" aria-labelledby="story-title" hidden>
+    <div class="gal" id="gal">
+      <div class="gal-track" id="gal-track"></div>
+      <div class="gal-top">
+        <span class="gal-count" id="gal-count"></span>
+        <button class="round" type="button" id="story-close" aria-label="Schließen"></button>
+      </div>
+      <button class="gal-arrow prev" type="button" id="gal-prev" aria-label="Vorheriges Foto"></button>
+      <button class="gal-arrow next" type="button" id="gal-next" aria-label="Nächstes Foto"></button>
+      <div class="gal-dots" id="gal-dots" aria-hidden="true"></div>
+    </div>
+    <div class="story-body">
+      <p class="story-kicker" id="story-kicker"></p>
+      <h2 class="story-title" id="story-title"></h2>
+      <p class="story-place" id="story-place"></p>
+      <p class="story-text" id="story-text"></p>
+      <nav class="story-nav" aria-label="Stationen">
+        <button class="btn ghost" type="button" id="story-prev"></button>
+        <button class="btn primary" type="button" id="story-next"></button>
+      </nav>
+    </div>
+  </section>
+
+  <section id="pins" class="sheet" role="dialog" aria-modal="true" aria-labelledby="pins-title" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="pins-title">Pins &amp; NFC-Links</h2>
+        <button class="round small" type="button" id="pins-close" aria-label="Schließen"></button>
+      </div>
+      <p class="sheet-intro">Jeder Pin trägt einen festen Link mit dem Schlüssel. Zum Beschreiben: Link kopieren, in <b>NFC Tools</b> auf <i>Schreiben</i> → <i>Datensatz hinzufügen</i> → <i>URL</i> tippen, einfügen und das Handy an den Pin halten.</p>
+      <ol class="pin-list" id="pin-list"></ol>
+    </div>
+  </section>
+
+  <section id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Foto" hidden>
+    <div class="lb-track" id="lb-track"></div>
+    <button class="round lb-close" type="button" id="lb-close" aria-label="Schließen"></button>
+  </section>
+
+  <div id="intro" class="intro" hidden aria-live="polite">
+    <div class="intro-inner">
+      <div class="intro-pin" id="intro-pin"></div>
+      <p class="intro-kicker" id="intro-kicker"></p>
+      <h2 class="intro-title" id="intro-title"></h2>
+      <p class="intro-sub" id="intro-sub"></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</div>
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
