@@ -55,8 +55,11 @@ export function tripKm(trip) {
   return km;
 }
 export function tripCenter(trip) {
-  const s = stopsOf(trip);
-  if (!s.length) return null;
+  const all = stopsOf(trip);
+  if (!all.length) return null;
+  // Anreise/Rückreise (travel: true) zählt nicht zum Reiseziel, sonst landet der Pin z.B. im Atlantik
+  const core = all.filter((p) => !p.travel);
+  const s = core.length ? core : all;
   // average of unit vectors -> robust across the antimeridian
   let x = 0, y = 0, z = 0;
   const r = Math.PI / 180;

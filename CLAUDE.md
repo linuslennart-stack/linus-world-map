@@ -32,6 +32,9 @@ Ohne Pin-Link von Linus kannst du nichts ändern – dann freundlich danach frag
      ohne Stichpunkte lieber leer lassen und ihn fragen,
    - `subtitle` der Reise (z.B. „Mit dem Zelt durch die Highlands“), `zoom` pro Station (9 = Region, 13 = Stadt),
    - Fotos pro Station auswählen/sortieren (Bilder ansehen!), `cover` = id des Titelbilds.
+   - Anreise/Rückreise (Flughafen, Flugzeug) als eigene Stationen mit `"travel": true` –
+     die zählen nicht für die Pin-Position auf dem Globus (sonst landet der Pin im Atlantik).
+   - Fotos ohne GPS (z. B. von Freunden per Messenger) nach Bildinhalt der passenden Station zuordnen.
 4. Verschlüsseln + aufräumen + prüfen:
    ```bash
    python3 tools/weltkarte.py seal && python3 tools/weltkarte.py gc && python3 tools/weltkarte.py check
