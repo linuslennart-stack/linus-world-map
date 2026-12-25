@@ -160,7 +160,16 @@ def put_media(key, data):
 
 def add_photo(key, im):
     """Bild drehen, verkleinern, Metadaten entfernen, verschlüsselt ablegen."""
-    im = ImageOps.exif_transpose(im).convert("RGB")
+    icc = im.info.get("icc_profile")
+    im = ImageOps.exif_transpose(im)
+    if icc:  # z. B. iPhone Display-P3: einmal nach sRGB umrechnen, sonst wirken die Farben blass
+        try:
+            from PIL import ImageCms
+            im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)),
+                                           ImageCms.createProfile("sRGB"), outputMode="RGB")
+        except Exception:
+            pass
+    im = im.convert("RGB")
     full, (w, h) = _jpeg(im, FULL_EDGE, FULL_Q)
     thumb, _ = _jpeg(im, THUMB_EDGE, THUMB_Q)
     tiny = im.copy()
